@@ -42,3 +42,62 @@ DELETE http://localhost:8080/vehicle/1HGCM82633A004352
 
 ### 7. Get it again → should be "not found"
 GET http://localhost:8080/vehicle/1HGCM82633A004352
+
+### 8. Duplicate VIN → expect 409 (run request 2 first)
+POST http://localhost:8080/vehicle
+Content-Type: application/json
+
+{
+  "vin": "1HGCM82633A004352",
+  "manufacturerName": "Honda",
+  "horsePower": 192,
+  "modelName": "Accord",
+  "modelYear": 2023,
+  "purchasePrice": 27500.00,
+  "fuelType": "Gasoline"
+}
+
+### 9. Broken JSON → expect 400
+POST http://localhost:8080/vehicle
+Content-Type: application/json
+
+{ "vin": "ABC",
+
+### 10. Invalid fields → expect 422 with a list of errors
+POST http://localhost:8080/vehicle
+Content-Type: application/json
+
+{
+  "vin": "",
+  "horsePower": -5,
+  "modelYear": 2023,
+  "purchasePrice": 1.234
+}
+
+### 11. Wrong type → expect 422
+POST http://localhost:8080/vehicle
+Content-Type: application/json
+
+{
+  "vin": "TYPE123",
+  "manufacturerName": "Honda",
+  "horsePower": "abc",
+  "modelName": "Accord",
+  "modelYear": 2023,
+  "purchasePrice": 100,
+  "fuelType": "Gasoline"
+}
+
+### 12. PUT with mismatched VIN → expect 422
+PUT http://localhost:8080/vehicle/1HGCM82633A004352
+Content-Type: application/json
+
+{
+  "vin": "DIFFERENT123",
+  "manufacturerName": "Honda",
+  "horsePower": 192,
+  "modelName": "Accord",
+  "modelYear": 2023,
+  "purchasePrice": 27500.00,
+  "fuelType": "Gasoline"
+}
