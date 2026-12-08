@@ -4,6 +4,11 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
+/**
+ * Request body for creating ({@code POST}) or replacing ({@code PUT}) a vehicle.
+ * Validated with {@code @Valid}; violations are returned as {@code 422 Unprocessable Content}.
+ * Has no {@code id}: identifiers are assigned by the system.
+ */
 public record VehicleRequest(
 
         @NotBlank(message = "vin is required")

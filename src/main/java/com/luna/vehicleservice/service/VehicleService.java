@@ -16,6 +16,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+/**
+ * Business logic for vehicles.
+ * <p>
+ * VINs are case-insensitive: they are trimmed and upper-cased before every lookup and save.
+ * Problems are reported as exceptions ({@link VehicleNotFoundException}, {@link DuplicateVinException},
+ * {@link VinMismatchException}), which {@code GlobalExceptionHandler} maps to HTTP statuses.
+ */
 @Service
 public class VehicleService {
 
@@ -25,6 +32,7 @@ public class VehicleService {
         this.repository = repository;
     }
 
+    /** Returns all vehicles. */
     @Transactional(readOnly = true)
     public List<VehicleResponse> findAll() {
         List<Vehicle> vehicles = repository.findAll();
@@ -35,11 +43,21 @@ public class VehicleService {
         return result;
     }
 
+    /**
+     * Returns the vehicle with the given VIN.
+     *
+     * @throws VehicleNotFoundException if no vehicle has that VIN
+     */
     @Transactional(readOnly = true)
     public VehicleResponse findByVin(String vin) {
         return VehicleResponse.from(getExisting(vin));
     }
 
+    /**
+     * Creates a vehicle. The database assigns its {@code id}.
+     *
+     * @throws DuplicateVinException if a vehicle with the same VIN already exists
+     */
     @Transactional
     public VehicleResponse create(VehicleRequest request) {
         String vin = normalizeVin(request.vin());
@@ -55,6 +73,14 @@ public class VehicleService {
         }
     }
 
+    /**
+     * Replaces all fields of an existing vehicle.
+     *
+     * @param vin     VIN from the URL
+     * @param request new values; its VIN must match {@code vin}
+     * @throws VinMismatchException     if the body VIN differs from the URL VIN
+     * @throws VehicleNotFoundException if no vehicle has that VIN
+     */
     @Transactional
     public VehicleResponse update(String vin, VehicleRequest request) {
         String pathVin = normalizeVin(vin);
@@ -67,6 +93,11 @@ public class VehicleService {
         return VehicleResponse.from(repository.save(vehicle));
     }
 
+    /**
+     * Deletes the vehicle with the given VIN.
+     *
+     * @throws VehicleNotFoundException if no vehicle has that VIN
+     */
     @Transactional
     public void delete(String vin) {
         repository.delete(getExisting(vin));
@@ -94,6 +125,7 @@ public class VehicleService {
         vehicle.setFuelType(request.fuelType());
     }
 
+    /** Trims and upper-cases a VIN so that VIN comparisons are case-insensitive. */
     static String normalizeVin(String vin) {
         return vin == null ? null : vin.trim().toUpperCase(Locale.ROOT);
     }

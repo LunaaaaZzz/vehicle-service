@@ -4,6 +4,9 @@ import com.luna.vehicleservice.model.Vehicle;
 
 import java.math.BigDecimal;
 
+/**
+ * Response body representing a stored vehicle, including its system-assigned {@code id}.
+ */
 public record VehicleResponse(
         Long id,
         String vin,

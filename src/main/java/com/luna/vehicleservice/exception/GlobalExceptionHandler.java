@@ -18,6 +18,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Translates exceptions from any controller into an HTTP status and an {@link ApiError} JSON body.
+ * <ul>
+ *   <li>404 – {@link VehicleNotFoundException}</li>
+ *   <li>409 – {@link DuplicateVinException}</li>
+ *   <li>422 – validation failures, wrong field types, {@link VinMismatchException}</li>
+ *   <li>400 – body cannot be read as a vehicle</li>
+ *   <li>500 – unexpected errors (logged, details not exposed)</li>
+ * </ul>
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

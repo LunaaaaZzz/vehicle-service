@@ -12,6 +12,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+/**
+ * REST endpoints for vehicles under {@code /vehicle}.
+ * Delegates to {@link VehicleService}; errors are handled by
+ * {@link com.luna.vehicleservice.exception.GlobalExceptionHandler}.
+ */
 @RestController
 @RequestMapping("/vehicle")
 public class VehicleController {

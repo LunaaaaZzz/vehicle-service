@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 
-// The JSON body returned for every error
+/**
+ * JSON body returned for every error. {@code errors} lists per-field problems and is omitted when empty.
+ */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public record ApiError(
         Instant timestamp,
