@@ -1,0 +1,44 @@
+### 1. List all vehicles (should be [] at first)
+GET http://localhost:8080/vehicle
+
+### 2. Create a vehicle → expect 201 Created
+POST http://localhost:8080/vehicle
+Content-Type: application/json
+
+{
+  "vin": "1hgcm82633a004352",
+  "manufacturerName": "Honda",
+  "description": "Reliable midsize sedan",
+  "horsePower": 192,
+  "modelName": "Accord",
+  "modelYear": 2023,
+  "purchasePrice": 27500.00,
+  "fuelType": "Gasoline"
+}
+
+### 3. Get one vehicle by VIN (lowercase on purpose) → expect 200
+GET http://localhost:8080/vehicle/1hgcm82633a004352
+
+### 4. Update the vehicle → expect 200
+PUT http://localhost:8080/vehicle/1HGCM82633A004352
+Content-Type: application/json
+
+{
+  "vin": "1HGCM82633A004352",
+  "manufacturerName": "Honda",
+  "description": "Updated description",
+  "horsePower": 200,
+  "modelName": "Accord Sport",
+  "modelYear": 2024,
+  "purchasePrice": 31000.50,
+  "fuelType": "Hybrid"
+}
+
+### 5. List all again → expect 1 vehicle
+GET http://localhost:8080/vehicle
+
+### 6. Delete it → expect 204 No Content
+DELETE http://localhost:8080/vehicle/1HGCM82633A004352
+
+### 7. Get it again → should be "not found"
+GET http://localhost:8080/vehicle/1HGCM82633A004352
