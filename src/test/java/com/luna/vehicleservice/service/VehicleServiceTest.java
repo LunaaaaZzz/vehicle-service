@@ -27,8 +27,8 @@ class VehicleServiceTest {
 
     @BeforeEach
     void setUp() {
-        repository = mock(VehicleRepository.class);   // a fake repository: no database needed
-        service = new VehicleService(repository);     // constructor injection makes this easy
+        repository = mock(VehicleRepository.class);
+        service = new VehicleService(repository);
     }
 
     // ---------- test data helpers ----------
@@ -82,7 +82,7 @@ class VehicleServiceTest {
         VehicleResponse result = service.findByVin("abc123");
 
         assertThat(result.id()).isEqualTo(1L);
-        verify(repository).findByVin("ABC123");   // the lowercase VIN was normalized before searching
+        verify(repository).findByVin("ABC123");
     }
 
     @Test
@@ -101,7 +101,7 @@ class VehicleServiceTest {
         when(repository.existsByVin("ABC123")).thenReturn(false);
         when(repository.saveAndFlush(any(Vehicle.class))).thenAnswer(invocation -> {
             Vehicle saved = invocation.getArgument(0);
-            saved.setId(1L);                      // pretend the database assigned an id
+            saved.setId(1L);
             return saved;
         });
 
@@ -118,12 +118,11 @@ class VehicleServiceTest {
 
         assertThatThrownBy(() -> service.create(request("abc123")))
                 .isInstanceOf(DuplicateVinException.class);
-        verify(repository, never()).saveAndFlush(any());   // nothing was saved
+        verify(repository, never()).saveAndFlush(any());
     }
 
     @Test
     void create_translatesDatabaseUniqueViolationToDuplicate() {
-        // Simulates two requests racing: the check passes, but the database rejects the insert
         when(repository.existsByVin("ABC123")).thenReturn(false);
         when(repository.saveAndFlush(any(Vehicle.class)))
                 .thenThrow(new DataIntegrityViolationException("unique constraint"));
