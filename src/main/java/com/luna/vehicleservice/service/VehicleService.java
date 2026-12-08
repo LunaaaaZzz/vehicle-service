@@ -21,7 +21,6 @@ public class VehicleService {
 
     private final VehicleRepository repository;
 
-    // Spring passes in the repository automatically (constructor injection)
     public VehicleService(VehicleRepository repository) {
         this.repository = repository;
     }
@@ -73,7 +72,7 @@ public class VehicleService {
         repository.delete(getExisting(vin));
     }
 
-    // ---------- helpers ----------
+    // --------------------
 
     private Vehicle getExisting(String vin) {
         String normalized = normalizeVin(vin);

@@ -37,7 +37,7 @@ public class Vehicle {
     @Column(nullable = false)
     private String fuelType;
 
-    // Always store VIN in uppercase
+    // VIN in uppercase
     @PrePersist
     @PreUpdate
     private void normalizeVin() {
