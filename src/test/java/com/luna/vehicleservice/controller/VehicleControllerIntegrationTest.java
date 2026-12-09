@@ -18,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VehicleControllerIntegrationTest {
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
@@ -210,5 +213,30 @@ class VehicleControllerIntegrationTest {
     void delete_unknownVin_returns404() throws Exception {
         mockMvc.perform(delete("/vehicle/NOPE"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void create_vinWithCharactersNotAllowedInUrl_returns422AndSavesNothing() throws Exception {
+        mockMvc.perform(post("/vehicle")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(vehicleJson("AB C123")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors[0].field").value("vin"));
+
+        mockMvc.perform(post("/vehicle")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(vehicleJson("AB/123")))
+                .andExpect(status().isUnprocessableContent());
+
+        mockMvc.perform(get("/vehicle"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void database_rejectsLowercaseVinWrittenDirectly() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbcTemplate.update(
+                        "INSERT INTO vehicle (vin, manufacturer_name, horse_power, model_name, model_year, purchase_price, fuel_type) "
+                                + "VALUES ('abc123', 'Honda', 192, 'Accord', 2023, 1, 'Gas')"))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 }

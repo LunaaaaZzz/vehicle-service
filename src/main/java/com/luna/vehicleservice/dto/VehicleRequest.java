@@ -13,6 +13,7 @@ public record VehicleRequest(
 
         @NotBlank(message = "vin is required")
         @Size(max = 64, message = "vin must be at most 64 characters")
+        @Pattern(regexp = "\\s*[A-Za-z0-9-]*\\s*", message = "vin may only contain letters, digits and hyphens")
         String vin,
 
         @NotBlank(message = "manufacturerName is required")

@@ -14,6 +14,8 @@ You only need JDK 17+. Maven comes with the project through the wrapper, so you 
 ./mvnw clean package        # builds the jar (runs tests too)
 ```
 
+On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
 The database lives in memory, so everything is wiped when you stop the app. If you want to poke around the tables while it's running, the H2 console is at http://localhost:8080/h2-console.
 
 Quick example:
@@ -33,6 +35,8 @@ curl -X POST http://localhost:8080/vehicle \
       }'
 ```
 
+There are more example requests in [`requests.http`](requests.http), including all the error cases. If you use IntelliJ, you can run them right from the editor.
+
 ## Endpoints
 
 | Method | Path | Returns |
@@ -47,7 +51,7 @@ curl -X POST http://localhost:8080/vehicle \
 
 | Field | Type | Notes |
 |---|---|---|
-| `vin` | string | required, up to 64 chars, must be unique |
+| `vin` | string | required, up to 64 chars, only letters/digits/hyphens, unique (ignoring case) |
 | `manufacturerName` | string | required, up to 255 chars |
 | `modelName` | string | required, up to 255 chars |
 | `modelYear` | integer | required, 1886 to 2100 |
@@ -105,7 +109,9 @@ A request goes controller → service → repository → H2. The service throws 
 
 **Both an `id` and a VIN.** The spec asks for a system-generated ID, so every vehicle gets one from the database. The URLs still use the VIN, since that's what people actually know about a car. There's a unique constraint on it.
 
-**Case-insensitive VINs.** I trim VINs and store them in uppercase, and I normalize every lookup the same way. With that, a normal unique constraint is enough to handle case, and nothing depends on a database-specific collation.
+**Case-insensitive VINs.** I trim VINs and store them in uppercase, and I normalize every lookup the same way. With that, a normal unique constraint is enough to handle case, and nothing depends on a database-specific collation. There's also a CHECK constraint (`vin = UPPER(vin)`) on the table, so a lowercase VIN can't get in even if something writes to the database without going through the app.
+
+**Only letters, digits and hyphens in VINs.** The VIN shows up in the URL (`/vehicle/{vin}`) and in the `Location` header, so I didn't want spaces, slashes or anything else that would need escaping. Any other character gets a `422` and nothing is saved.
 
 **Catching duplicates twice.** `POST` checks whether the VIN already exists before inserting. If two requests with the same VIN come in at the same moment, they can both pass that check, so the database constraint catches the second one. Both cases return `409`.
 

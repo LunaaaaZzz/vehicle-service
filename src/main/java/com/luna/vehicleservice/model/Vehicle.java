@@ -11,7 +11,8 @@ import java.util.Locale;
  */
 @Entity
 @Table(name = "vehicle",
-        uniqueConstraints = @UniqueConstraint(name = "uk_vehicle_vin", columnNames = "vin"))
+        uniqueConstraints = @UniqueConstraint(name = "uk_vehicle_vin", columnNames = "vin"),
+        check = @CheckConstraint(name = "ck_vehicle_vin_upper", constraint = "vin = UPPER(vin)"))
 public class Vehicle {
 
     @Id
